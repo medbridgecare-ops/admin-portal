@@ -1,0 +1,77 @@
+import {
+  CalendarOff,
+  ClipboardList,
+  House,
+  Map as MapIcon,
+  ScrollText,
+  ShieldCheck,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react';
+import type { Permission } from '@/lib/permissions';
+
+export interface NavItem {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  /** Hidden unless the signed-in admin has it. */
+  permission?: Permission;
+  /** Match only the exact path (for the home link). */
+  end?: boolean;
+  /** For the home page: what the module is for, in a sentence. */
+  summary?: string;
+  /** For the home page: the module's most common task. */
+  start?: { to: string; label: string };
+}
+
+/** Main navigation, also listed on the home page. Modules are added here as they are built. */
+export const navigation: NavItem[] = [
+  { to: '/', label: 'Home', icon: House, end: true },
+  {
+    to: '/patients',
+    label: 'Patients',
+    icon: ClipboardList,
+    permission: 'patients.manage',
+    summary: 'Patient records, allergies, prescribed medication and assigned caregivers.',
+    start: { to: '/patients/new', label: 'Register patient' },
+  },
+  {
+    to: '/caregivers',
+    label: 'Caregivers',
+    icon: UsersRound,
+    permission: 'caregivers.manage',
+    summary: 'Caregiver accounts and the access codes that open the Medbridge app.',
+    start: { to: '/caregivers/new', label: 'Add caregiver' },
+  },
+  {
+    to: '/zones',
+    label: 'Zones',
+    icon: MapIcon,
+    permission: 'zones.manage',
+    summary: 'The areas on the map each caregiver works in.',
+    start: { to: '/zones/new', label: 'Draw a zone' },
+  },
+  {
+    to: '/leave',
+    label: 'Leave',
+    icon: CalendarOff,
+    permission: 'leave.manage',
+    summary: 'Days caregivers are away.',
+    start: { to: '/leave/new', label: 'Record leave' },
+  },
+  {
+    to: '/activity-log',
+    label: 'Activity log',
+    icon: ScrollText,
+    permission: 'activity-log.read',
+    summary: 'Every sign-in, change and patient record view.',
+  },
+  {
+    to: '/administrators',
+    label: 'Administrators',
+    icon: ShieldCheck,
+    permission: 'administrators.manage',
+    summary: 'Who can sign in to this portal, and with which role.',
+    start: { to: '/administrators/new', label: 'Invite administrator' },
+  },
+];
