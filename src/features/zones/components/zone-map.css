@@ -1,0 +1,32 @@
+/*
+ * Leaflet's own styles, fitted to the design system. Loaded only with the zone pages. Not in a
+ * cascade layer, like Leaflet's CSS, so these win over it.
+ */
+.zone-map.leaflet-container {
+  background: var(--color-sunken);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.zone-map .leaflet-control-attribution {
+  font-size: 11px;
+  color: var(--color-ink-muted);
+}
+
+.zone-map .leaflet-control-zoom a {
+  color: var(--color-ink);
+}
+
+.zone-map .leaflet-control-zoom a:focus-visible,
+.zone-map.leaflet-container:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.zone-tooltip.leaflet-tooltip {
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: none;
+}
