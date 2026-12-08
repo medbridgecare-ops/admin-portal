@@ -1,0 +1,20 @@
+z-context-docs
+CLAUDE.md
+START.md
+
+# dependencies and build output
+node_modules
+dist
+*.tsbuildinfo
+coverage
+
+# local environment
+.env
+.env.*
+!.env.example
+
+# editor and OS
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
