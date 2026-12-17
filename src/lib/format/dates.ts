@@ -78,3 +78,13 @@ export function ukToday(now: Date = new Date()): string {
 export function formatRelative(iso: string, now: Date = new Date()): string {
   return formatDistanceStrict(parseISO(iso), now, { addSuffix: true, locale: enGB });
 }
+
+/** Timestamp → `09:00` in UK time. */
+export function formatTime(iso: string): string {
+  return format(inUk(iso), 'HH:mm');
+}
+
+/** The UK calendar date a timestamp falls on, as `YYYY-MM-DD`. */
+export function ukDateOf(iso: string): string {
+  return format(inUk(iso), 'yyyy-MM-dd');
+}
