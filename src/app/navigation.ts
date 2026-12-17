@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   CalendarOff,
   ClipboardList,
   House,
@@ -27,6 +28,14 @@ export interface NavItem {
 /** Main navigation, also listed on the home page. Modules are added here as they are built. */
 export const navigation: NavItem[] = [
   { to: '/', label: 'Home', icon: House, end: true },
+  {
+    to: '/schedule',
+    label: 'Schedule',
+    icon: CalendarDays,
+    permission: 'schedule.manage',
+    summary: 'Visits to patients, and who is making them.',
+    start: { to: '/schedule/new', label: 'Schedule visit' },
+  },
   {
     to: '/patients',
     label: 'Patients',

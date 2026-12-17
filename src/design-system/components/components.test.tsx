@@ -1,10 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   Button,
   ConfirmDialog,
+  Dialog,
+  Toaster,
+  toast,
   Field,
   Input,
   SearchInput,
@@ -147,5 +150,27 @@ describe('SearchInput', () => {
     onSearch.mockClear();
     await user.type(input, 'f{Enter}');
     expect(onSearch).toHaveBeenCalledWith('okaf');
+  });
+});
+
+describe('Dialog with a toast on screen', () => {
+  it('stays open when the toast is clicked', async () => {
+    const onOpenChange = vi.fn();
+    // sonner captures the pointer on press; jsdom does not implement it.
+    Element.prototype.setPointerCapture ??= () => undefined;
+    Element.prototype.releasePointerCapture ??= () => undefined;
+    // jsdom does not load Tailwind, so the toast's `pointer-events-auto` has no effect here.
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    render(
+      <>
+        <Toaster />
+        <Dialog open onOpenChange={onOpenChange} title="Edit details" />
+      </>,
+    );
+    act(() => {
+      toast.error('The server had a problem.');
+    });
+    await user.click(await screen.findByText('The server had a problem.'));
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });

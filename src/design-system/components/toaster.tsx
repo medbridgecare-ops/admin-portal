@@ -1,6 +1,6 @@
 import { Toaster as Sonner, toast } from 'sonner';
 
-/** Confirmations for completed actions. Errors that need fixing belong inline, not in a toast. */
+/** Results of actions, success or failure. Errors that need fixing are also shown inline. */
 export function Toaster() {
   return (
     <Sonner
@@ -10,7 +10,7 @@ export function Toaster() {
         unstyled: true,
         classNames: {
           toast:
-            'flex w-[22rem] items-start gap-3 rounded-surface border border-line bg-surface px-4 py-3 text-sm text-ink shadow-overlay',
+            'pointer-events-auto flex w-[22rem] items-start gap-3 rounded-surface border border-line bg-surface px-4 py-3 text-sm text-ink shadow-overlay',
           title: 'font-semibold',
           description: 'text-ink-muted',
           closeButton: 'order-last ml-auto text-ink-muted hover:text-ink',

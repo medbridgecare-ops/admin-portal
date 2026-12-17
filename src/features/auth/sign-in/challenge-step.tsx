@@ -41,6 +41,7 @@ export function ChallengeStep({ onSignedIn, onExpired, onNotSetUp }: ChallengeSt
   const text = copy[mode];
 
   const challenge = useMutation({
+    meta: { errorToast: false },
     mutationFn: ({ mode: sent, value }: { mode: Mode; value: string }) =>
       authApi.challenge(sent === 'code' ? { code: value } : { recovery_code: value }),
     onSuccess: onSignedIn,

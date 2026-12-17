@@ -52,6 +52,7 @@ export function SetupStep({ onConfirmed, onExpired, onAlreadySetUp }: SetupStepP
   });
 
   const confirm = useMutation({
+    meta: { errorToast: false },
     mutationFn: (values: Output) => authApi.confirm(values.code),
     onSuccess: onConfirmed,
     onError: (error) => {

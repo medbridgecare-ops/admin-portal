@@ -49,6 +49,7 @@ export function PasswordStep({
   const { errors } = form.formState;
 
   const login = useMutation({
+    meta: { errorToast: false },
     mutationFn: (values: Values) => authApi.login(values.email, values.password),
     onSuccess: (result) => onPassed(result.two_factor),
     onError: (error) => {

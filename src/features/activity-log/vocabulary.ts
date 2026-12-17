@@ -1,6 +1,6 @@
 /*
  * Words for the activity log. The API does not publish its action or subject-type names
- * (PQ-9), so these are copied from the API code as of 2026-12-08 (IMP-33). An action not
+ * (PQ-9), so these are copied from the API code as of 2026-12-17 (IMP-33). An action not
  * listed here still shows, with its raw name, and can be added when the API grows.
  */
 
@@ -16,7 +16,9 @@ export const ACTION_GROUPS = [
   'Caregivers and access codes',
   'Patients',
   'Allergies and medication',
+  'Contacts and care details',
   'Assignments and leave',
+  'Schedule',
   'Zones',
 ] as const;
 export type ActionGroup = (typeof ACTION_GROUPS)[number];
@@ -87,12 +89,49 @@ export const ACTIONS: Record<string, ActionInfo> = {
     group: 'Allergies and medication',
   },
 
+  'patient.contact.added': { label: 'Added a contact', group: 'Contacts and care details' },
+  'patient.contact.updated': { label: 'Changed a contact', group: 'Contacts and care details' },
+  'patient.contact.removed': { label: 'Removed a contact', group: 'Contacts and care details' },
+  'patient.contact.viewed': { label: 'Viewed a contact', group: 'Contacts and care details' },
+  'patient.diagnosis.added': { label: 'Added a diagnosis', group: 'Contacts and care details' },
+  'patient.diagnosis.updated': { label: 'Changed a diagnosis', group: 'Contacts and care details' },
+  'patient.diagnosis.removed': { label: 'Removed a diagnosis', group: 'Contacts and care details' },
+  'patient.diagnosis.viewed': { label: 'Viewed a diagnosis', group: 'Contacts and care details' },
+  'patient.healthcare_professional.added': {
+    label: 'Added a healthcare professional',
+    group: 'Contacts and care details',
+  },
+  'patient.healthcare_professional.updated': {
+    label: 'Changed a healthcare professional',
+    group: 'Contacts and care details',
+  },
+  'patient.healthcare_professional.removed': {
+    label: 'Removed a healthcare professional',
+    group: 'Contacts and care details',
+  },
+  'patient.healthcare_professional.viewed': {
+    label: 'Viewed a healthcare professional',
+    group: 'Contacts and care details',
+  },
+  'patient.assessment.added': {
+    label: 'Recorded an assessment',
+    group: 'Contacts and care details',
+  },
+  'patient.assessment.viewed': {
+    label: 'Viewed an assessment',
+    group: 'Contacts and care details',
+  },
+
   'assignment.created': {
     label: 'Assigned a caregiver to a patient',
     group: 'Assignments and leave',
   },
   'assignment.ended': { label: 'Ended an assignment', group: 'Assignments and leave' },
   'leave.recorded': { label: 'Recorded leave', group: 'Assignments and leave' },
+
+  'shift.created': { label: 'Scheduled visits', group: 'Schedule' },
+  'shift.updated': { label: 'Changed visits', group: 'Schedule' },
+  'shift.cancelled': { label: 'Cancelled visits', group: 'Schedule' },
 
   'service_area.created': { label: 'Drew a zone', group: 'Zones' },
   'service_area.updated': { label: 'Changed a zone', group: 'Zones' },
@@ -105,10 +144,15 @@ export const SUBJECT_TYPES: Record<string, string> = {
   patient: 'Patient',
   patient_allergy: 'Allergy',
   patient_medication: 'Prescribed medication',
+  patient_assessment: 'Assessment',
+  patient_contact: 'Contact',
+  patient_diagnosis: 'Diagnosis',
+  patient_healthcare_professional: 'Healthcare professional',
   caregiver: 'Caregiver',
   administrator: 'Administrator',
   assignment: 'Assignment',
   leave_request: 'Leave',
+  shift: 'Visit',
   service_area: 'Zone',
   user: 'User account',
 };
@@ -130,6 +174,31 @@ export const FIELD_LABELS: Record<string, string> = {
   route: 'how it is taken',
   support_level: 'support needed',
   boundary: 'outline',
+  date: 'date',
+  start_time: 'start time',
+  end_time: 'end time',
+  caregiver_ids: 'caregivers',
+  preferred_languages: 'preferred languages',
+  marital_status: 'marital status',
+  living_arrangement: 'living arrangement',
+  has_pets: 'pets in the home',
+  address_line_1: 'address line 1',
+  address_line_2: 'address line 2',
+  city: 'town or city',
+  access_notes: 'access notes',
+  preferred_hospital_name: 'preferred hospital',
+  preferred_hospital_phone: 'hospital phone',
+  code_status: 'code status',
+  advance_directive_location: 'where the advance directive is kept',
+  full_name: 'name',
+  alternative_phone: 'other phone',
+  is_decision_maker: 'primary decision maker',
+  is_family_update_recipient: 'receives family updates',
+  is_billing_contact: 'billing contact',
+  emergency_priority: 'emergency contact order',
+  condition: 'condition',
+  organisation: 'organisation',
+  speciality: 'speciality',
 };
 
 /** `full_legal_name, phone` → `full legal name, phone`. */
