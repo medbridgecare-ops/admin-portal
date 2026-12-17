@@ -210,6 +210,25 @@ describe('recording leave', () => {
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/^First day/)).toHaveFocus();
   });
+
+  it('lists every booked visit that blocks the leave, not just the first', async () => {
+    const conflicts = [
+      'The caregiver has a visit on Tue 22 Dec 2026, 09:00 to 10:00. Reassign or cancel it first.',
+      'The caregiver has a visit on Wed 23 Dec 2026, 14:00 to 15:00. Reassign or cancel it first.',
+    ];
+    server.use(
+      http.get(apiUrl('/admin/caregivers/7'), () => ok(caregiver())),
+      http.post(apiUrl('/admin/leave-requests'), () => fail(422, 'Invalid', { conflicts })),
+    );
+    const user = userEvent.setup();
+    renderRoutes(routes, '/leave/new?caregiver=7');
+    await screen.findByText('sam@example.test');
+    await user.type(screen.getByLabelText(/^First day/), '2026-12-22');
+    await user.type(screen.getByLabelText(/^Last day/), '2026-12-24');
+    await user.click(screen.getByRole('button', { name: 'Record leave' }));
+    const alert = await screen.findByRole('alert');
+    for (const conflict of conflicts) expect(alert).toHaveTextContent(conflict);
+  });
 });
 
 describe('leave on the caregiver record', () => {

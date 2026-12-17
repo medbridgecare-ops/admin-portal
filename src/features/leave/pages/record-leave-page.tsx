@@ -19,6 +19,7 @@ import { describeError, isApiError } from '@/lib/api';
 import { formErrorFrom } from '@/lib/api/form-errors';
 import { calendarDaysInclusive, formatCalendarRange } from '@/lib/format/dates';
 import { isId } from '@/lib/list/use-list-params';
+import { ConflictNotice, conflictsFrom } from '@/lib/ui/conflicts';
 import { BackLink } from '@/lib/ui/record';
 import { useDocumentTitle } from '@/lib/use-document-title';
 import { useRecordLeave } from '../api';
@@ -88,6 +89,7 @@ export function RecordLeavePage() {
   const caregiver: Chosen | null =
     picked ?? (usePreset && preset.data?.status === 'active' ? preset.data : null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [conflicts, setConflicts] = useState<string[]>([]);
   const record = useRecordLeave();
   const form = useForm<LeaveForm>({
     resolver: zodResolver(leaveSchema),
@@ -102,6 +104,7 @@ export function RecordLeavePage() {
     setUsePreset(false);
     setPicked(null);
     setFormError(null);
+    setConflicts([]);
   };
 
   const submit = form.handleSubmit((values) => {
@@ -110,6 +113,7 @@ export function RecordLeavePage() {
       return;
     }
     setFormError(null);
+    setConflicts([]);
     record.mutate(
       {
         caregiver_id: caregiver.id,
@@ -123,6 +127,9 @@ export function RecordLeavePage() {
           navigate(backTo, { replace: true });
         },
         onError: (error) => {
+          // Visits booked on these days: all of them are listed, so they can be sorted in one go.
+          const booked = conflictsFrom(error);
+          if (booked.length > 0) return setConflicts(booked);
           // caregiver_id has no field here: it was deactivated since being chosen.
           if (isApiError(error) && error.messageFor('caregiver_id')) {
             setFormError(error.messageFor('caregiver_id') ?? null);
@@ -143,6 +150,10 @@ export function RecordLeavePage() {
       />
 
       <form noValidate onSubmit={submit} className="flex max-w-xl flex-col gap-6">
+        <ConflictNotice
+          title="The leave was not recorded, because visits are booked on these days"
+          conflicts={conflicts}
+        />
         {formError ? (
           <Notice tone="critical" role="alert" title="The leave was not recorded">
             {formError}
