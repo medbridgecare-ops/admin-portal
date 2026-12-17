@@ -24,6 +24,7 @@ export function ForgotPasswordPage() {
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '' } });
 
   const send = useMutation({
+    meta: { errorToast: false },
     mutationFn: (values: Values) => authApi.forgotPassword(values.email),
     onSuccess: (_, values) => setSentTo(values.email),
     onError: (error) => {

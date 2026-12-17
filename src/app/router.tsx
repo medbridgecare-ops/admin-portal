@@ -49,6 +49,8 @@ const pages = {
     'RegisterPatientPage',
   ),
   patient: page(() => import('@/features/patients/pages/patient-record-page'), 'PatientRecordPage'),
+  schedule: page(() => import('@/features/scheduling/pages/schedule-page'), 'SchedulePage'),
+  newVisit: page(() => import('@/features/scheduling/pages/new-visit-page'), 'NewVisitPage'),
   zones: page(() => import('@/features/zones/pages/zones-list-page'), 'ZonesListPage'),
   newZone: page(() => import('@/features/zones/pages/new-zone-page'), 'NewZonePage'),
   zone: page(() => import('@/features/zones/pages/zone-page'), 'ZonePage'),
@@ -111,6 +113,13 @@ export const routes: RouteObject[] = [
                   { path: '/patients', ...pages.patients },
                   { path: '/patients/new', ...pages.registerPatient },
                   { path: '/patients/:patientId', ...pages.patient },
+                ],
+              },
+              {
+                element: <RequirePermission permission="schedule.manage" />,
+                children: [
+                  { path: '/schedule', ...pages.schedule },
+                  { path: '/schedule/new', ...pages.newVisit },
                 ],
               },
               {

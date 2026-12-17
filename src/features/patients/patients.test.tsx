@@ -30,6 +30,20 @@ const patient = (overrides: Partial<Patient> = {}): Patient => ({
   gender: null,
   phone: '0113 496 0000',
   email: null,
+  preferred_languages: [],
+  marital_status: null,
+  living_arrangement: null,
+  has_pets: null,
+  address_line_1: null,
+  address_line_2: null,
+  city: null,
+  county: null,
+  postcode: null,
+  access_notes: null,
+  preferred_hospital_name: null,
+  preferred_hospital_phone: null,
+  code_status: null,
+  advance_directive_location: null,
   status: 'active',
   created_at: '2026-11-02T10:00:00Z',
   ...overrides,
@@ -152,6 +166,20 @@ describe('registering a patient', () => {
     await user.click(screen.getByRole('button', { name: 'Register patient' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/patients/3'));
     expect(sent).toEqual({
+      preferred_languages: [],
+      marital_status: null,
+      living_arrangement: null,
+      has_pets: null,
+      address_line_1: null,
+      address_line_2: null,
+      city: null,
+      county: null,
+      postcode: null,
+      access_notes: null,
+      preferred_hospital_name: null,
+      preferred_hospital_phone: null,
+      code_status: null,
+      advance_directive_location: null,
       full_legal_name: 'Margaret Okafor',
       preferred_name: null,
       date_of_birth: '1941-07-04',
@@ -393,5 +421,224 @@ describe('assignments on the patient record', () => {
     renderRoutes(routes, '/patients/3');
     expect(await screen.findByText('Still assigned')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Assign caregiver' })).not.toBeInTheDocument();
+  });
+});
+
+describe('contacts, diagnoses, professionals and assessments', () => {
+  const daughter = {
+    id: 41,
+    patient_id: 3,
+    full_name: 'Grace Okafor',
+    relationship: 'Daughter',
+    phone: '07700 900123',
+    alternative_phone: null,
+    email: 'grace@example.test',
+    address: null,
+    is_decision_maker: true,
+    is_family_update_recipient: false,
+    is_billing_contact: false,
+    emergency_priority: 1,
+    created_at: '2026-12-14T10:00:00Z',
+  };
+
+  async function open(button: string) {
+    const user = userEvent.setup();
+    renderRoutes(routes, '/patients/3');
+    // The first wait covers loading the whole record page, which is slow under a full run.
+    await user.click(await screen.findByRole('button', { name: button }, { timeout: 5000 }));
+    return user;
+  }
+
+  it('reads none of them until asked, because each read is logged as a view', async () => {
+    server.use(...recordHandlers());
+    const count = counting();
+    renderRoutes(routes, '/patients/3');
+    await screen.findByRole('button', { name: 'Show contacts' });
+    await screen.findByText('Penicillin');
+    for (const path of ['contacts', 'diagnoses', 'healthcare-professionals', 'assessments'])
+      expect(count(`/admin/patients/3/${path}`)).toBe(0);
+  });
+
+  it('lists contacts with their roles', async () => {
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/contacts'), () => ok([daughter])),
+    );
+    await open('Show contacts');
+    expect(await screen.findByText('Grace Okafor')).toBeInTheDocument();
+    expect(screen.getByText('Emergency contact 1')).toBeInTheDocument();
+    expect(screen.getByText('Primary decision maker')).toBeInTheDocument();
+  });
+
+  it('puts the API’s refusal of a shared emergency priority on the field', async () => {
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/contacts'), () => ok([])),
+      http.post(apiUrl('/admin/patients/3/contacts'), () =>
+        fail(422, 'Validation failed', {
+          emergency_priority: ['Another emergency contact already has this priority.'],
+        }),
+      ),
+    );
+    const user = await open('Show contacts');
+    await user.click(await screen.findByRole('button', { name: 'Add contact' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add contact' });
+    await user.type(within(dialog).getByLabelText(/^Name/), 'Tunde Okafor');
+    await user.type(within(dialog).getByLabelText(/^Relationship/), 'Son');
+    await user.type(within(dialog).getByLabelText(/^Phone/), '07700 900456');
+    await user.selectOptions(within(dialog).getByLabelText(/^Emergency contact order/), '1');
+    await user.click(within(dialog).getByRole('button', { name: 'Add contact' }));
+    expect(
+      await within(dialog).findByText('Another emergency contact already has this priority.'),
+    ).toBeInTheDocument();
+  });
+
+  it('sends only what changed when a contact is edited', async () => {
+    let sent: unknown;
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/contacts'), () => ok([daughter])),
+      http.patch(apiUrl('/admin/patients/3/contacts/41'), async ({ request }) => {
+        sent = await request.json();
+        return ok({ ...daughter, is_billing_contact: true });
+      }),
+    );
+    const user = await open('Show contacts');
+    await user.click(await screen.findByRole('button', { name: 'Edit Grace Okafor' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByLabelText('Billing contact'));
+    await user.click(within(dialog).getByRole('button', { name: 'Save contact' }));
+    await waitFor(() => expect(sent).toEqual({ is_billing_contact: true }));
+  });
+
+  it('removes a diagnosis only after confirmation', async () => {
+    let removed = false;
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/diagnoses'), () =>
+        ok([{ id: 51, patient_id: 3, condition: 'Type 2 diabetes', type: 'primary' }]),
+      ),
+      http.delete(apiUrl('/admin/patients/3/diagnoses/51'), () => {
+        removed = true;
+        return ok(null);
+      }),
+    );
+    const user = await open('Show diagnoses');
+    await user.click(await screen.findByRole('button', { name: 'Remove Type 2 diabetes' }));
+    expect(removed).toBe(false);
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Remove diagnosis' }));
+    await waitFor(() => expect(screen.queryByText('Type 2 diabetes')).not.toBeInTheDocument());
+    expect(removed).toBe(true);
+  });
+
+  it('adds a GP', async () => {
+    let sent: unknown;
+    const gp = {
+      type: 'gp',
+      full_name: 'Dr Patel',
+      speciality: null,
+      organisation: 'Headingley Surgery',
+      phone: '0113 496 0999',
+    };
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/healthcare-professionals'), () => ok([])),
+      http.post(apiUrl('/admin/patients/3/healthcare-professionals'), async ({ request }) => {
+        sent = await request.json();
+        return ok({ id: 61, patient_id: 3, ...gp });
+      }),
+    );
+    const user = await open('Show healthcare professionals');
+    await user.click(await screen.findByRole('button', { name: 'Add healthcare professional' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.selectOptions(within(dialog).getByLabelText(/^Type/), 'gp');
+    await user.type(within(dialog).getByLabelText(/^Name/), gp.full_name);
+    await user.type(within(dialog).getByLabelText(/^Practice/), gp.organisation);
+    await user.type(within(dialog).getByLabelText(/^Phone/), gp.phone);
+    await user.click(within(dialog).getByRole('button', { name: 'Add healthcare professional' }));
+    expect(await screen.findByText('Headingley Surgery')).toBeInTheDocument();
+    expect(sent).toEqual(gp);
+  });
+
+  it('records an assessment with only the activities that were assessed', async () => {
+    let sent: unknown;
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/assessments'), () => okPage([])),
+      http.post(apiUrl('/admin/patients/3/assessments'), async ({ request }) => {
+        sent = await request.json();
+        return ok({ id: 71 }, 'Created', { status: 201 });
+      }),
+    );
+    const user = await open('Show assessments');
+    await user.click(await screen.findByRole('button', { name: 'Record assessment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record assessment' });
+    await user.selectOptions(within(dialog).getByLabelText('Bathing'), 'partial_assistance');
+    await user.type(within(dialog).getByLabelText(/^Falls/), '2');
+    await user.click(within(dialog).getByRole('button', { name: 'Record assessment' }));
+    await waitFor(() =>
+      expect(sent).toEqual({
+        assessed_on: ukToday(),
+        activities: { bathing: 'partial_assistance' },
+        mobility_aids: null,
+        falls_past_six_months: 2,
+        weight_bearing_status: null,
+        dietary_restrictions: null,
+        cognitive_status: null,
+        behavioural_status: null,
+        sensory_impairments: null,
+      }),
+    );
+  });
+
+  it('shows the assessment date as recorded, without a time-zone shift', async () => {
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/assessments'), () =>
+        okPage([{ id: 71, patient_id: 3, assessed_on: '2026-12-10', activities: null }]),
+      ),
+    );
+    await open('Show assessments');
+    expect(await screen.findByText('10 Dec 2026')).toBeInTheDocument();
+  });
+
+  it('shows the API’s refusal of an assessment with no findings', async () => {
+    server.use(
+      ...recordHandlers(),
+      http.get(apiUrl('/admin/patients/3/assessments'), () => okPage([])),
+      http.post(apiUrl('/admin/patients/3/assessments'), () =>
+        fail(422, 'Validation failed', { activities: ['Record at least one finding.'] }),
+      ),
+    );
+    const user = await open('Show assessments');
+    await user.click(await screen.findByRole('button', { name: 'Record assessment' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Record assessment' });
+    await user.click(within(dialog).getByRole('button', { name: 'Record assessment' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Record at least one finding.',
+    );
+  });
+
+  it('sends only the new patient fields that changed', async () => {
+    let sent: unknown;
+    const current = patient({ preferred_languages: ['English'], city: 'Leeds' });
+    server.use(
+      ...recordHandlers({ patient: current }),
+      http.patch(apiUrl('/admin/patients/3'), async ({ request }) => {
+        sent = await request.json();
+        return ok({ ...current, preferred_languages: ['English', 'Yoruba'], has_pets: false });
+      }),
+    );
+    const user = await open('Edit details');
+    const dialog = await screen.findByRole('dialog', { name: 'Edit details' });
+    const languages = within(dialog).getByLabelText(/^Preferred languages/);
+    await user.clear(languages);
+    await user.type(languages, 'English, Yoruba');
+    await user.selectOptions(within(dialog).getByLabelText(/^Pets in the home/), 'no');
+    await user.click(within(dialog).getByRole('button', { name: 'Save details' }));
+    await waitFor(() =>
+      expect(sent).toEqual({ preferred_languages: ['English', 'Yoruba'], has_pets: false }),
+    );
   });
 });

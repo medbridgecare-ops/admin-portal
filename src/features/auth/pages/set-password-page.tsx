@@ -73,6 +73,7 @@ export function SetPasswordPage() {
   });
 
   const save = useMutation({
+    meta: { errorToast: false },
     mutationFn: (values: Values) => authApi.resetPassword({ token, email, ...values }),
     onSuccess: async () => {
       // Every session has ended on the server, including this browser's if it had one.

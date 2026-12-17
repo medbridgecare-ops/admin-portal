@@ -5,8 +5,16 @@ import type {
   ActivityEntry,
   Allergy,
   AllergyInput,
+  Assessment,
+  AssessmentInput,
   ClinicalRecord,
+  Contact,
+  ContactInput,
+  Diagnosis,
+  DiagnosisInput,
   Medication,
+  Professional,
+  ProfessionalInput,
   MedicationInput,
   Patient,
   PatientInput,
@@ -163,5 +171,96 @@ export function useRemoveMedication(patientId: number) {
     mutationFn: (id: number) => api.delete(`/admin/patients/${patientId}/medications/${id}`),
     onSuccess: (_, id) =>
       change((r) => ({ ...r, medications: r.medications.filter((item) => item.id !== id) })),
+  });
+}
+
+/*
+ * Contacts, diagnoses and healthcare professionals share one shape: a short, unpaginated list
+ * that is read only when the admin opens it, and updated in place after a change.
+ */
+
+function recordList<T extends { id: number }, I>(
+  segment: string,
+  order: (a: T, b: T) => number = () => 0,
+) {
+  const key = (patientId: number) => ['patients', segment, patientId] as const;
+  const path = (patientId: number) => `/admin/patients/${patientId}/${segment}`;
+
+  function useChange(patientId: number) {
+    const client = useQueryClient();
+    const after = useAfterPatientChange(patientId);
+    return (update: (items: T[]) => T[]) => {
+      client.setQueryData<T[]>(key(patientId), (items) =>
+        items ? update(items).sort(order) : items,
+      );
+      after();
+    };
+  }
+
+  return {
+    useList: (patientId: number) =>
+      useQuery({
+        ...auditedQueryOptions,
+        queryKey: key(patientId),
+        queryFn: ({ signal }) => api.get<T[]>(path(patientId), { signal }),
+      }),
+    useSave: (patientId: number) => {
+      const change = useChange(patientId);
+      return useMutation({
+        mutationFn: ({ id, input }: { id?: number; input: Partial<I> }) =>
+          id === undefined
+            ? api.post<T>(path(patientId), input)
+            : api.patch<T>(`${path(patientId)}/${id}`, input),
+        onSuccess: (item) => change((items) => upsert(items, item)),
+      });
+    },
+    useRemove: (patientId: number) => {
+      const change = useChange(patientId);
+      return useMutation({
+        mutationFn: (id: number) => api.delete(`${path(patientId)}/${id}`),
+        onSuccess: (_, id) => change((items) => items.filter((item) => item.id !== id)),
+      });
+    },
+  };
+}
+
+/** As the API orders them: emergency contacts first, in the order they are called. */
+const byCallingOrder = (a: Contact, b: Contact) =>
+  (a.emergency_priority ?? Infinity) - (b.emergency_priority ?? Infinity) || a.id - b.id;
+
+export const contacts = recordList<Contact, ContactInput>('contacts', byCallingOrder);
+export const diagnoses = recordList<Diagnosis, DiagnosisInput>(
+  'diagnoses',
+  (a, b) => Number(b.type === 'primary') - Number(a.type === 'primary'),
+);
+export const professionals = recordList<Professional, ProfessionalInput>(
+  'healthcare-professionals',
+);
+
+export function useAssessments(patientId: number, page: number) {
+  return useQuery({
+    ...auditedQueryOptions,
+    queryKey: ['patients', 'assessments', patientId, page],
+    queryFn: ({ signal }) =>
+      api.getPage<Assessment>(
+        `/admin/patients/${patientId}/assessments`,
+        { page, perPage: 5 },
+        signal,
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Assessments are append-only. A new one can belong on any page, so the pages are read again. */
+export function useRecordAssessment(patientId: number) {
+  const client = useQueryClient();
+  const after = useAfterPatientChange(patientId);
+  return useMutation({
+    mutationFn: (input: AssessmentInput) =>
+      api.post<Assessment>(`/admin/patients/${patientId}/assessments`, input),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['patients', 'assessments', patientId] });
+      after();
+    },
   });
 }

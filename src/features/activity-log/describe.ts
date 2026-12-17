@@ -13,6 +13,7 @@ const VIA: Record<string, string> = {
   'caregiver list': 'Shown in the caregiver app’s patient list',
   'caregiver app': 'Shown in the caregiver app',
   'assignment list': 'Shown in a list of assignments',
+  'shift list': 'Shown in the schedule',
 };
 
 const text = (value: unknown) => (typeof value === 'string' ? value : null);

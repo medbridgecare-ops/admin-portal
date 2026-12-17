@@ -17,6 +17,7 @@ import { DetailRow, RecordSection } from '@/lib/ui/record';
 import { formatDate } from '@/lib/format/dates';
 import { useDocumentTitle } from '@/lib/use-document-title';
 import { NotFoundPage } from '@/app/pages/status-pages';
+import { ScheduleLink } from '@/features/scheduling/schedule-link';
 import { ActivityLink } from '@/features/activity-log/activity-link';
 import { AssignmentsPanel } from '@/features/assignments/assignments-panel';
 import { LeavePanel } from '@/features/leave/components/leave-panel';
@@ -158,7 +159,12 @@ function CaregiverRecord({ caregiver }: { caregiver: Caregiver }) {
       <PageHeader
         before={<BackToCaregivers />}
         title={caregiver.name}
-        actions={<ActivityLink type="caregiver" id={caregiver.id} />}
+        actions={
+          <>
+            <ScheduleLink type="caregiver" id={caregiver.id} />
+            <ActivityLink type="caregiver" id={caregiver.id} />
+          </>
+        }
         description={
           <span className="mt-1 flex flex-wrap gap-2">
             <AccountStatus status={caregiver.status} />

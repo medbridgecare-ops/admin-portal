@@ -12,6 +12,7 @@ import {
   toast,
 } from '@/design-system';
 import { NotFoundPage } from '@/app/pages/status-pages';
+import { ScheduleLink } from '@/features/scheduling/schedule-link';
 import { AssignmentsPanel } from '@/features/assignments/assignments-panel';
 import { describeError, isApiError } from '@/lib/api';
 import { formErrorFrom } from '@/lib/api/form-errors';
@@ -20,8 +21,15 @@ import { BackLink, DetailRow, OrNotRecorded, RecordSection } from '@/lib/ui/reco
 import { useDocumentTitle } from '@/lib/use-document-title';
 import { useClinicalRecord, usePatient, useSetPatientActive, useUpdatePatient } from '../api';
 import { AllergiesPanel, MedicationsPanel } from '../components/clinical-panels';
+import { AssessmentsPanel } from '../components/assessments-panel';
+import {
+  ContactsPanel,
+  DiagnosesPanel,
+  ProfessionalsPanel,
+} from '../components/care-record-panels';
 import { HistoryPanel } from '../components/history-panel';
 import {
+  patientChanges,
   PatientFields,
   patientFields,
   patientSchema,
@@ -56,11 +64,7 @@ function EditPatientDialog({
 
   const submit = form.handleSubmit((values) => {
     setFormError(null);
-    const changes = Object.fromEntries(
-      patientFields
-        .filter((field) => values[field] !== patient[field])
-        .map((field) => [field, values[field]]),
-    ) as Partial<PatientInput>;
+    const changes = patientChanges(values, patient);
     if (Object.keys(changes).length === 0) return close();
     update.mutate(changes, {
       onSuccess: () => {
@@ -94,7 +98,7 @@ function EditPatientDialog({
             {formError}
           </Notice>
         ) : null}
-        <PatientFields form={form} />
+        <PatientFields form={form} full />
       </form>
     </Dialog>
   );
@@ -157,6 +161,7 @@ function PatientRecord({ patient }: { patient: Patient }) {
       <PageHeader
         before={<BackLink to="/patients">Patients</BackLink>}
         title={patient.full_legal_name}
+        actions={<ScheduleLink type="patient" id={patient.id} />}
         description={
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
             <PatientStatus status={patient.status} />
@@ -177,6 +182,10 @@ function PatientRecord({ patient }: { patient: Patient }) {
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <ClinicalRecordSections patientId={patient.id} />
+          <DiagnosesPanel patientId={patient.id} />
+          <AssessmentsPanel patientId={patient.id} />
+          <ContactsPanel patientId={patient.id} />
+          <ProfessionalsPanel patientId={patient.id} />
           <AssignmentsPanel
             side="patient"
             id={patient.id}
@@ -212,6 +221,69 @@ function PatientRecord({ patient }: { patient: Patient }) {
                 <OrNotRecorded value={patient.email} />
               </DetailRow>
               <DetailRow term="Registered">{formatDate(patient.created_at)}</DetailRow>
+            </dl>
+          </RecordSection>
+
+          <RecordSection id="address" title="Address">
+            <dl className="flex flex-col gap-3">
+              <DetailRow term="Address">
+                <OrNotRecorded
+                  value={[
+                    patient.address_line_1,
+                    patient.address_line_2,
+                    patient.city,
+                    patient.county,
+                    patient.postcode,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                />
+              </DetailRow>
+              <DetailRow term="Access notes">
+                <span className="whitespace-pre-line">
+                  <OrNotRecorded value={patient.access_notes} />
+                </span>
+              </DetailRow>
+            </dl>
+          </RecordSection>
+
+          <RecordSection id="about" title="About the patient">
+            <dl className="flex flex-col gap-3">
+              <DetailRow term="Languages">
+                <OrNotRecorded value={patient.preferred_languages.join(', ')} />
+              </DetailRow>
+              <DetailRow term="Marital status">
+                <OrNotRecorded value={patient.marital_status} />
+              </DetailRow>
+              <DetailRow term="Living arrangement">
+                <OrNotRecorded value={patient.living_arrangement} />
+              </DetailRow>
+              <DetailRow term="Pets in the home">
+                <OrNotRecorded
+                  value={patient.has_pets === null ? null : patient.has_pets ? 'Yes' : 'No'}
+                />
+              </DetailRow>
+            </dl>
+          </RecordSection>
+
+          <RecordSection id="directive" title="Hospital and advance directive">
+            <dl className="flex flex-col gap-3">
+              <DetailRow term="Preferred hospital">
+                <OrNotRecorded value={patient.preferred_hospital_name} />
+              </DetailRow>
+              <DetailRow term="Hospital phone">
+                <span className="tabular">
+                  <OrNotRecorded value={patient.preferred_hospital_phone} />
+                </span>
+              </DetailRow>
+              <DetailRow term="Code status">
+                <OrNotRecorded value={patient.code_status} />
+              </DetailRow>
+              <DetailRow term="Directive kept">
+                <span className="whitespace-pre-line">
+                  <OrNotRecorded value={patient.advance_directive_location} />
+                </span>
+              </DetailRow>
             </dl>
           </RecordSection>
 

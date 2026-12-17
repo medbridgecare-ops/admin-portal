@@ -11,6 +11,7 @@ export type Permission =
   | 'patients.manage' // PT-5
   | 'leave.manage' // LeaveRequestPolicy: any active administrator
   | 'zones.manage' // ServiceAreaPolicy: any active administrator
+  | 'schedule.manage' // ShiftPolicy: any active administrator
   | 'activity-log.read'; // ADM-7
 
 const shared: Permission[] = [
@@ -18,6 +19,7 @@ const shared: Permission[] = [
   'patients.manage',
   'leave.manage',
   'zones.manage',
+  'schedule.manage',
   'activity-log.read',
 ];
 
