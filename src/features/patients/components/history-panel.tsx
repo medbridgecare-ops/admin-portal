@@ -20,6 +20,11 @@ import { ActivityLink } from '@/features/activity-log/activity-link';
 import { fieldList } from '@/features/activity-log/vocabulary';
 import type { ActivityEntry } from '../types';
 
+function visitCount(verb: string, entry: ActivityEntry) {
+  const visits = entry.metadata?.visits;
+  return typeof visits === 'number' && visits > 1 ? `${verb} ${visits} visits` : `${verb} a visit`;
+}
+
 /** Plain-language description of a log entry. Values are never logged (API PT-7), only fields. */
 export function describeEntry(entry: ActivityEntry) {
   const fields = fieldList(entry.metadata);
@@ -61,6 +66,32 @@ export function describeEntry(entry: ActivityEntry) {
       return changed('a prescribed medication');
     case 'patient.medication.removed':
       return 'Removed a prescribed medication';
+    case 'patient.assessment.added':
+      return 'Recorded an assessment';
+    case 'patient.contact.added':
+      return 'Added a contact';
+    case 'patient.contact.updated':
+      return changed('a contact');
+    case 'patient.contact.removed':
+      return 'Removed a contact';
+    case 'patient.diagnosis.added':
+      return 'Added a diagnosis';
+    case 'patient.diagnosis.updated':
+      return changed('a diagnosis');
+    case 'patient.diagnosis.removed':
+      return 'Removed a diagnosis';
+    case 'patient.healthcare_professional.added':
+      return 'Added a healthcare professional';
+    case 'patient.healthcare_professional.updated':
+      return changed('a healthcare professional');
+    case 'patient.healthcare_professional.removed':
+      return 'Removed a healthcare professional';
+    case 'shift.created':
+      return visitCount('Scheduled', entry);
+    case 'shift.updated':
+      return fields ? `${visitCount('Changed', entry)}: ${fields}` : visitCount('Changed', entry);
+    case 'shift.cancelled':
+      return visitCount('Cancelled', entry);
     case 'assignment.created':
       return <>Assigned a caregiver{caregiverLink}</>;
     case 'assignment.ended':

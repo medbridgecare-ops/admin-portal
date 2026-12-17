@@ -1,12 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { OctagonAlert, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { useForm, type FieldValues, type Path, type Resolver } from 'react-hook-form';
+import { OctagonAlert, Plus } from 'lucide-react';
+import { useState } from 'react';
+import type { Resolver } from 'react-hook-form';
 import { z } from 'zod';
 import {
   Button,
   ConfirmDialog,
-  Dialog,
   Field,
   Input,
   Notice,
@@ -17,9 +16,9 @@ import {
   type Tone,
 } from '@/design-system';
 import { describeError } from '@/lib/api';
-import { formErrorFrom } from '@/lib/api/form-errors';
 import { RecordSection } from '@/lib/ui/record';
 import { useRemoveAllergy, useRemoveMedication, useSaveAllergy, useSaveMedication } from '../api';
+import { RecordEditor, required, RowActions } from './record-editor';
 import {
   ALLERGY_CATEGORY_LABELS,
   SUPPORT_LEVEL_LABELS,
@@ -29,124 +28,6 @@ import {
   type MedicationInput,
   type SupportLevel,
 } from '../types';
-
-/* ---------- Shared: an add/edit dialog that sends only changed fields ---------- */
-
-function changedFields<T extends object>(values: T, initial: T | null): Partial<T> {
-  if (!initial) return values;
-  return Object.fromEntries(
-    Object.entries(values).filter(([key, value]) => initial[key as keyof T] !== value),
-  ) as Partial<T>;
-}
-
-interface EditorProps<T extends FieldValues> {
-  title: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  initial: T | null;
-  blank: T;
-  resolver: Resolver<T>;
-  fields: readonly Path<T>[];
-  submitLabel: string;
-  pending: boolean;
-  save: (changes: Partial<T>) => Promise<unknown>;
-  savedMessage: string;
-  children: (form: ReturnType<typeof useForm<T>>) => ReactNode;
-}
-
-function RecordEditor<T extends FieldValues>({
-  title,
-  open,
-  onOpenChange,
-  initial,
-  blank,
-  resolver,
-  fields,
-  submitLabel,
-  pending,
-  save,
-  savedMessage,
-  children,
-}: EditorProps<T>) {
-  const [formError, setFormError] = useState<string | null>(null);
-  const form = useForm<T>({ resolver, values: initial ?? blank });
-
-  const close = () => {
-    setFormError(null);
-    form.reset(initial ?? blank);
-    onOpenChange(false);
-  };
-
-  const submit = form.handleSubmit(async (values) => {
-    setFormError(null);
-    const changes = changedFields(values, initial);
-    if (Object.keys(changes).length === 0) return close();
-    try {
-      await save(changes);
-      toast.success(savedMessage);
-      close();
-    } catch (error) {
-      setFormError(formErrorFrom(error, form.setError, fields));
-    }
-  });
-
-  return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        if (pending) return;
-        if (next) onOpenChange(true);
-        else close();
-      }}
-      title={title}
-      footer={
-        <>
-          <Button variant="secondary" disabled={pending} onClick={close}>
-            Cancel
-          </Button>
-          <Button type="submit" form="record-editor" pending={pending}>
-            {submitLabel}
-          </Button>
-        </>
-      }
-    >
-      <form id="record-editor" noValidate onSubmit={submit} className="flex flex-col gap-5">
-        {formError ? (
-          <Notice tone="critical" role="alert" title="Nothing was saved">
-            {formError}
-          </Notice>
-        ) : null}
-        {children(form)}
-      </form>
-    </Dialog>
-  );
-}
-
-function RowActions({
-  label,
-  onEdit,
-  onRemove,
-}: {
-  label: string;
-  onEdit: () => void;
-  onRemove: () => void;
-}) {
-  return (
-    <div className="flex shrink-0 gap-1">
-      <Button variant="ghost" size="sm" onClick={onEdit} aria-label={`Edit ${label}`}>
-        <Pencil aria-hidden />
-        Edit
-      </Button>
-      <Button variant="ghost" size="sm" onClick={onRemove} aria-label={`Remove ${label}`}>
-        <Trash2 aria-hidden />
-        Remove
-      </Button>
-    </div>
-  );
-}
-
-const required = (message: string) =>
-  z.string().trim().min(1, message).max(255, 'Use 255 characters or fewer.');
 
 /* ---------- Allergies ---------- */
 
