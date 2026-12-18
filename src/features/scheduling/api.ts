@@ -46,6 +46,8 @@ function useAfterVisitChange() {
   return (visit: Visit) => {
     // One change can touch a year of visits, so every cached week is out of date.
     void client.invalidateQueries({ queryKey: ['shifts'] });
+    void client.invalidateQueries({ queryKey: ['leave', 'detail'] });
+    void client.invalidateQueries({ queryKey: ['needs-attention'] });
     client.removeQueries({ queryKey: ['patients', 'history', visit.patient.id] });
   };
 }

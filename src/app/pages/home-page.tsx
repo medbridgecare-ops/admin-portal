@@ -16,6 +16,7 @@ import { describeError } from '@/lib/api';
 import { formatDateTime, formatRelative, UK_TIME_ZONE } from '@/lib/format/dates';
 import { useDocumentTitle } from '@/lib/use-document-title';
 import { navigation } from '../navigation';
+import { NeedsAttention } from './needs-attention';
 
 const SHOWN = 6;
 
@@ -158,6 +159,8 @@ export function HomePage() {
           {greeting(now.getHours())}, {first}
         </h1>
       </header>
+
+      <NeedsAttention />
 
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="modules" className="flex flex-col gap-2">

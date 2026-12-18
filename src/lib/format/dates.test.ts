@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatMinutes, toUkLocalInput, ukInstantsFor } from './dates';
 import {
   ageFrom,
   calendarDaysInclusive,
@@ -56,5 +57,29 @@ describe('calendar ranges', () => {
     expect(calendarDaysInclusive('2026-12-22', '2026-12-22')).toBe(1);
     expect(calendarDaysInclusive('2026-12-22', '2026-12-26')).toBe(5);
     expect(calendarDaysInclusive('2027-03-27', '2027-03-29')).toBe(3);
+  });
+});
+
+describe('UK wall-clock times', () => {
+  it.each([
+    ['winter', '2026-12-17T09:05', ['2026-12-17T09:05:00.000Z']],
+    ['summer', '2026-07-17T09:05', ['2026-07-17T08:05:00.000Z']],
+    ['the hour that does not exist', '2026-03-29T01:30', []],
+    [
+      'the hour that happens twice',
+      '2026-10-25T01:30',
+      ['2026-10-25T00:30:00.000Z', '2026-10-25T01:30:00.000Z'],
+    ],
+    ['not a time', '', []],
+  ])('%s', (_name, local, expected) => {
+    expect(ukInstantsFor(local)).toEqual(expected);
+  });
+
+  it('round-trips a timestamp into an input value', () => {
+    expect(toUkLocalInput('2026-07-17T23:30:00Z')).toBe('2026-07-18T00:30');
+  });
+
+  it('words durations', () => {
+    expect([0, 45, 60, 95].map(formatMinutes)).toEqual(['0 min', '45 min', '1 h', '1 h 35 min']);
   });
 });

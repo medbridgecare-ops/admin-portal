@@ -35,4 +35,13 @@ export const homeHandler = http.get(apiUrl('/admin/activity-log'), () => okPage(
 /** Caregiver records list the caregiver's zones; none unless a test says otherwise. */
 export const zonesHandler = http.get(apiUrl('/admin/service-areas'), () => okPage([]));
 
-export const baseHandlers = [csrfHandler, homeHandler, zonesHandler];
+/** And what is waiting for an administrator; nothing unless a test says otherwise. */
+export const needsAttentionHandler = http.get(apiUrl('/admin/needs-attention'), () =>
+  ok({
+    leave_requests: { pending: 0 },
+    visits: { needs_cover: 0, next_starts_at: null },
+    timesheets: { awaiting_review: 0, awaiting_approval: 0, weeks: [] },
+  }),
+);
+
+export const baseHandlers = [csrfHandler, homeHandler, zonesHandler, needsAttentionHandler];

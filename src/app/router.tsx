@@ -56,6 +56,11 @@ const pages = {
   zone: page(() => import('@/features/zones/pages/zone-page'), 'ZonePage'),
   leave: page(() => import('@/features/leave/pages/leave-list-page'), 'LeaveListPage'),
   recordLeave: page(() => import('@/features/leave/pages/record-leave-page'), 'RecordLeavePage'),
+  leaveRequest: page(() => import('@/features/leave/pages/leave-request-page'), 'LeaveRequestPage'),
+  timesheets: page(() => import('@/features/timesheets/pages/week-page'), 'WeekPage'),
+  timesheet: page(() => import('@/features/timesheets/pages/timesheet-page'), 'TimesheetPage'),
+  notices: page(() => import('@/features/notices/pages/notices-list-page'), 'NoticesListPage'),
+  newNotice: page(() => import('@/features/notices/pages/new-notice-page'), 'NewNoticePage'),
   activityLog: page(
     () => import('@/features/activity-log/pages/activity-log-page'),
     'ActivityLogPage',
@@ -135,6 +140,21 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: '/leave', ...pages.leave },
                   { path: '/leave/new', ...pages.recordLeave },
+                  { path: '/leave/:id', ...pages.leaveRequest },
+                ],
+              },
+              {
+                element: <RequirePermission permission="timesheets.manage" />,
+                children: [
+                  { path: '/timesheets', ...pages.timesheets },
+                  { path: '/timesheets/:caregiverId/:week', ...pages.timesheet },
+                ],
+              },
+              {
+                element: <RequirePermission permission="notices.manage" />,
+                children: [
+                  { path: '/notices', ...pages.notices },
+                  { path: '/notices/new', ...pages.newNotice },
                 ],
               },
               {
