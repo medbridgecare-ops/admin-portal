@@ -19,7 +19,9 @@ export const ACTION_GROUPS = [
   'Contacts and care details',
   'Assignments and leave',
   'Schedule',
+  'Hours and timesheets',
   'Zones',
+  'Notice board',
 ] as const;
 export type ActionGroup = (typeof ACTION_GROUPS)[number];
 
@@ -128,10 +130,27 @@ export const ACTIONS: Record<string, ActionInfo> = {
   },
   'assignment.ended': { label: 'Ended an assignment', group: 'Assignments and leave' },
   'leave.recorded': { label: 'Recorded leave', group: 'Assignments and leave' },
+  'leave.requested': { label: 'Asked for leave', group: 'Assignments and leave' },
+  'leave.approved': { label: 'Approved a leave request', group: 'Assignments and leave' },
+  'leave.declined': { label: 'Declined a leave request', group: 'Assignments and leave' },
 
   'shift.created': { label: 'Scheduled visits', group: 'Schedule' },
   'shift.updated': { label: 'Changed visits', group: 'Schedule' },
   'shift.cancelled': { label: 'Cancelled visits', group: 'Schedule' },
+
+  'shift.clocked_in': { label: 'Clocked in to a visit', group: 'Hours and timesheets' },
+  'shift.clocked_out': { label: 'Clocked out of a visit', group: 'Hours and timesheets' },
+  'attendance.adjusted': { label: 'Corrected hours on a visit', group: 'Hours and timesheets' },
+  'attendance.entered': { label: 'Entered hours for a visit', group: 'Hours and timesheets' },
+  'timesheet.reviewed': { label: 'Marked a timesheet reviewed', group: 'Hours and timesheets' },
+  'timesheet.approved': { label: 'Approved a timesheet', group: 'Hours and timesheets' },
+  'timesheet.reopened': { label: 'Reopened a timesheet', group: 'Hours and timesheets' },
+  'weekly_hours.exported': {
+    label: 'Downloaded hours for payroll',
+    group: 'Hours and timesheets',
+  },
+
+  'notice.posted': { label: 'Posted a notice', group: 'Notice board' },
 
   'service_area.created': { label: 'Drew a zone', group: 'Zones' },
   'service_area.updated': { label: 'Changed a zone', group: 'Zones' },
@@ -154,6 +173,8 @@ export const SUBJECT_TYPES: Record<string, string> = {
   leave_request: 'Leave',
   shift: 'Visit',
   service_area: 'Zone',
+  notice: 'Notice',
+  timesheet: 'Timesheet',
   user: 'User account',
 };
 

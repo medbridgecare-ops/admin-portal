@@ -76,7 +76,17 @@ export function LeavePanel({
                     <p className="mt-1 text-ink [overflow-wrap:anywhere]">{leave.reason}</p>
                   ) : null}
                 </div>
-                <LeaveStatusPill status={leave.status} />
+                <div className="flex flex-col items-end gap-1">
+                  <LeaveStatusPill status={leave.status} />
+                  {leave.status === 'pending' ? (
+                    <Link
+                      to={`/leave/${leave.id}`}
+                      className="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      Review request
+                    </Link>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ul>

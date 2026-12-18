@@ -88,3 +88,29 @@ export function formatTime(iso: string): string {
 export function ukDateOf(iso: string): string {
   return format(inUk(iso), 'yyyy-MM-dd');
 }
+
+/** Timestamp → the UK wall-clock value of a `datetime-local` input: `2026-12-17T09:05`. */
+export function toUkLocalInput(iso: string): string {
+  return format(inUk(iso), "yyyy-MM-dd'T'HH:mm");
+}
+
+/**
+ * The instants at which UK clocks read `local` (`2026-12-17T09:05`), earliest first, as UTC ISO
+ * strings. Usually one. None in the hour skipped when the clocks go forward, and two in the hour
+ * repeated when they go back.
+ */
+export function ukInstantsFor(local: string): string[] {
+  const wall = Date.parse(`${local}:00Z`);
+  if (Number.isNaN(wall)) return [];
+  return [wall - 3_600_000, wall]
+    .map((time) => new Date(time).toISOString())
+    .filter((iso) => toUkLocalInput(iso) === local);
+}
+
+/** `95` → `1 h 35 min`. */
+export function formatMinutes(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}

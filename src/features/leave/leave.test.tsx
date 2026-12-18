@@ -44,6 +44,8 @@ const leave = (overrides: Partial<Leave> = {}): Leave => ({
   ends_on: '2026-12-26',
   reason: 'Annual leave',
   status: 'approved',
+  requested_by_caregiver: false,
+  decline_reason: null,
   decided_at: '2026-12-08T10:00:00Z',
   created_at: '2026-12-08T10:00:00Z',
   ...overrides,

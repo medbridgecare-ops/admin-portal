@@ -8,7 +8,7 @@ const statuses = {
   declined: { tone: 'neutral', icon: statusIcons.revoked, label: 'Declined' },
 } as const;
 
-/** Leave status in words. Only "Approved" exists until caregivers can request leave (phase 3). */
+/** Leave status in words. */
 export function LeaveStatusPill({ status }: { status: Leave['status'] }) {
   const { tone, icon, label } = statuses[status];
   return (

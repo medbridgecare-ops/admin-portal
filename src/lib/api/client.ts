@@ -78,7 +78,20 @@ export async function request<T, M = null>(
   return parse<T, M>(response);
 }
 
+/**
+ * Fetches a file. Success is the raw body; a refusal is the usual JSON envelope.
+ */
+async function download(path: string): Promise<Blob> {
+  const response = await send('GET', path, {});
+  if (response.status === 401) emitUnauthenticated();
+  if (!response.ok) {
+    await parse(response);
+  }
+  return response.blob();
+}
+
 export const api = {
+  download,
   async get<T>(path: string, options?: Omit<RequestOptions, 'body'>): Promise<T> {
     return (await request<T>('GET', path, options)).data;
   },
