@@ -53,7 +53,7 @@ export function LeaveListPage() {
     <>
       <PageHeader
         title="Leave"
-        description="Days caregivers are away. Leave you record here is approved straight away."
+        description="Days caregivers are away, and their requests for time off. Leave you record here is approved straight away."
         actions={
           <Button asChild>
             <Link to={newLink}>
@@ -176,6 +176,14 @@ export function LeaveListPage() {
                   </Td>
                   <Td>
                     <LeaveStatusPill status={leave.status} />
+                    {leave.requested_by_caregiver ? (
+                      <Link
+                        to={`/leave/${leave.id}`}
+                        className="mt-1 block text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                      >
+                        {leave.status === 'pending' ? 'Review request' : 'View request'}
+                      </Link>
+                    ) : null}
                   </Td>
                   <Td className="tabular hidden whitespace-nowrap text-ink-muted lg:table-cell">
                     {formatDate(leave.created_at)}
