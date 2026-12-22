@@ -8,6 +8,7 @@ import { DetailRow } from '@/lib/ui/record';
 import { useCancelVisit, useChangeVisit } from '../api';
 import { COVER_REASONS, type Scope, type Visit, type VisitChanges } from '../types';
 import { CaregiverChoices } from './caregiver-choices';
+import { CareReportStatusPill } from '@/features/care-reports/components/report-status';
 import { VisitStatusPill } from './visit-status';
 
 type Mode = 'view' | 'edit' | 'cancel';
@@ -293,6 +294,24 @@ export function VisitDialog({ visit, onClose }: { visit: Visit; onClose: () => v
             ))}
           </ul>
         </DetailRow>
+        {visit.care_reports.length > 0 ? (
+          <DetailRow term="Care reports">
+            <ul className="flex flex-col gap-2">
+              {visit.care_reports.map((report) => {
+                const caregiver = visit.caregivers.find((c) => c.id === report.caregiver_id);
+                return (
+                  <li key={report.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <CareReportStatusPill status={report.status} />
+                    <span>{caregiver?.name ?? 'A caregiver'}</span>
+                    <Link className={link} to={`/care-reports/${report.id}`}>
+                      Open report
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </DetailRow>
+        ) : null}
       </dl>
     </Dialog>
   );

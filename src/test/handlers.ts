@@ -40,6 +40,7 @@ export const needsAttentionHandler = http.get(apiUrl('/admin/needs-attention'), 
   ok({
     leave_requests: { pending: 0 },
     visits: { needs_cover: 0, next_starts_at: null },
+    care_reports: { awaiting_review: 0 },
     timesheets: { awaiting_review: 0, awaiting_approval: 0, weeks: [] },
   }),
 );

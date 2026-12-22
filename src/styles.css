@@ -1,2 +1,9 @@
 @import 'tailwindcss';
 @import './design-system/tokens.css';
+
+/* The sticky top bar (below 1024px) must not cover a control that receives focus (WCAG 2.4.11). */
+@media (max-width: 1023.98px) {
+  html {
+    scroll-padding-top: 5rem;
+  }
+}

@@ -1,3 +1,5 @@
+import type { CareReportStatus } from '@/features/care-reports/types';
+
 /**
  * Matches `Shift` in openapi.yaml. Built against the API's working tree of 2026-12-17, before
  * the scheduling endpoints were committed (DIS-27). The interface calls a shift a "visit".
@@ -12,6 +14,8 @@ export interface Visit {
   ends_at: string;
   status: VisitStatus;
   cancelled_at: string | null;
+  /** Reports submitted at least once, one per caregiver. Drafts are not shown. */
+  care_reports: { id: number; caregiver_id: number; status: CareReportStatus }[];
 }
 
 export type VisitStatus = 'planned' | 'in_progress' | 'completed' | 'cancelled';

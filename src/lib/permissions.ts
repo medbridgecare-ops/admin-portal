@@ -14,6 +14,8 @@ export type Permission =
   | 'schedule.manage' // ShiftPolicy: any active administrator
   | 'notices.manage' // NoticePolicy: any active administrator
   | 'timesheets.manage' // TimesheetPolicy: any active administrator
+  | 'care-reports.manage' // CareReportPolicy: any active administrator
+  | 'notifications.read' // any active administrator
   | 'activity-log.read'; // ADM-7
 
 const shared: Permission[] = [
@@ -24,6 +26,8 @@ const shared: Permission[] = [
   'schedule.manage',
   'notices.manage',
   'timesheets.manage',
+  'care-reports.manage',
+  'notifications.read',
   'activity-log.read',
 ];
 

@@ -38,8 +38,13 @@ export function RouteErrorPage() {
   const error = useRouteError();
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   if (notFound) return <NotFoundPage />;
+  return <ErrorScreen />;
+}
+
+function ErrorScreen() {
+  useDocumentTitle('Something went wrong');
   return (
-    <div className="flex min-h-dvh flex-col items-start gap-4 p-10">
+    <main className="flex min-h-dvh flex-col items-start gap-4 p-10">
       <h1 className="text-2xl font-bold">This page could not be shown</h1>
       <p className="max-w-prose text-ink-muted">
         Reload the page to try again. If it keeps happening, tell the person who supports the portal
@@ -48,6 +53,6 @@ export function RouteErrorPage() {
       <button type="button" className={buttonStyles()} onClick={() => window.location.reload()}>
         Reload page
       </button>
-    </div>
+    </main>
   );
 }

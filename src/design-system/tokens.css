@@ -54,7 +54,7 @@
   --color-ink: #1d2530; /* body text, 14.4:1 on paper */
   --color-ink-muted: #56606b; /* secondary text, 6.0:1 on paper */
   --color-line: #d4dad5; /* dividers, row rules */
-  --color-line-strong: #8a939c; /* input borders: 3.1:1, meets UI contrast */
+  --color-line-strong: #808993; /* input borders: 3.1:1 or more on paper, sunken and surface */
 
   /* Record ink: the single action colour */
   --color-primary: #2e3a87;
