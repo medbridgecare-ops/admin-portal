@@ -120,7 +120,7 @@ export function AppShell() {
       </aside>
 
       {/* Top bar, narrower than 1024px */}
-      <div data-surface="rail" className="sticky top-0 z-30 bg-rail lg:hidden">
+      <header data-surface="rail" className="sticky top-0 z-30 bg-rail lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Wordmark />
           <Button
@@ -146,7 +146,7 @@ export function AppShell() {
             <AccountBlock />
           </div>
         ) : null}
-      </div>
+      </header>
 
       <PageLoading />
       <main id="main" tabIndex={-1} className="min-w-0 px-6 py-8 focus:outline-none lg:px-10">
