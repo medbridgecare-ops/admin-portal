@@ -20,6 +20,7 @@ export const ACTION_GROUPS = [
   'Assignments and leave',
   'Schedule',
   'Hours and timesheets',
+  'Care reports',
   'Zones',
   'Notice board',
 ] as const;
@@ -150,6 +151,11 @@ export const ACTIONS: Record<string, ActionInfo> = {
     group: 'Hours and timesheets',
   },
 
+  'care_report.saved': { label: 'Saved a care report', group: 'Care reports' },
+  'care_report.submitted': { label: 'Submitted a care report', group: 'Care reports' },
+  'care_report.approved': { label: 'Approved a care report', group: 'Care reports' },
+  'care_report.returned': { label: 'Returned a care report', group: 'Care reports' },
+
   'notice.posted': { label: 'Posted a notice', group: 'Notice board' },
 
   'service_area.created': { label: 'Drew a zone', group: 'Zones' },
@@ -174,6 +180,7 @@ export const SUBJECT_TYPES: Record<string, string> = {
   shift: 'Visit',
   service_area: 'Zone',
   notice: 'Notice',
+  care_report: 'Care report',
   timesheet: 'Timesheet',
   user: 'User account',
 };

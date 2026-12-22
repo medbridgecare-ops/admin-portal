@@ -31,6 +31,7 @@ const visit = (overrides: Partial<Visit> = {}): Visit => ({
   ends_at: '2030-06-10T09:00:00Z',
   status: 'planned',
   cancelled_at: null,
+  care_reports: [],
   ...overrides,
 });
 

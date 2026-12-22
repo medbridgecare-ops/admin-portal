@@ -2,7 +2,9 @@ import {
   CalendarDays,
   CalendarOff,
   ClipboardList,
+  Bell,
   Clock,
+  FileText,
   House,
   Map as MapIcon,
   Megaphone,
@@ -63,6 +65,13 @@ export const navigation: NavItem[] = [
     start: { to: '/zones/new', label: 'Draw a zone' },
   },
   {
+    to: '/care-reports',
+    label: 'Care reports',
+    icon: FileText,
+    permission: 'care-reports.manage',
+    summary: 'What caregivers wrote about each visit, to approve or return with a comment.',
+  },
+  {
     to: '/leave',
     label: 'Leave',
     icon: CalendarOff,
@@ -84,6 +93,13 @@ export const navigation: NavItem[] = [
     permission: 'notices.manage',
     summary: 'Messages to all caregivers, shown in the Medbridge app.',
     start: { to: '/notices/new', label: 'Write a notice' },
+  },
+  {
+    to: '/notifications',
+    label: 'Notification delivery',
+    icon: Bell,
+    permission: 'notifications.read',
+    summary: 'Whether each notification to a caregiver was sent and delivered.',
   },
   {
     to: '/activity-log',

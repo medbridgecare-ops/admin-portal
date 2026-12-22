@@ -59,6 +59,18 @@ const pages = {
   leaveRequest: page(() => import('@/features/leave/pages/leave-request-page'), 'LeaveRequestPage'),
   timesheets: page(() => import('@/features/timesheets/pages/week-page'), 'WeekPage'),
   timesheet: page(() => import('@/features/timesheets/pages/timesheet-page'), 'TimesheetPage'),
+  careReports: page(
+    () => import('@/features/care-reports/pages/care-reports-list-page'),
+    'CareReportsListPage',
+  ),
+  careReport: page(
+    () => import('@/features/care-reports/pages/care-report-page'),
+    'CareReportPage',
+  ),
+  deliveries: page(
+    () => import('@/features/notifications/pages/deliveries-page'),
+    'DeliveriesPage',
+  ),
   notices: page(() => import('@/features/notices/pages/notices-list-page'), 'NoticesListPage'),
   newNotice: page(() => import('@/features/notices/pages/new-notice-page'), 'NewNoticePage'),
   activityLog: page(
@@ -149,6 +161,17 @@ export const routes: RouteObject[] = [
                   { path: '/timesheets', ...pages.timesheets },
                   { path: '/timesheets/:caregiverId/:week', ...pages.timesheet },
                 ],
+              },
+              {
+                element: <RequirePermission permission="care-reports.manage" />,
+                children: [
+                  { path: '/care-reports', ...pages.careReports },
+                  { path: '/care-reports/:id', ...pages.careReport },
+                ],
+              },
+              {
+                element: <RequirePermission permission="notifications.read" />,
+                children: [{ path: '/notifications', ...pages.deliveries }],
               },
               {
                 element: <RequirePermission permission="notices.manage" />,

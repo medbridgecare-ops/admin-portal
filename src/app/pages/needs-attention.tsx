@@ -8,6 +8,7 @@ import { formatCalendarRange, formatDateTime } from '@/lib/format/dates';
 interface Waiting {
   leave_requests: { pending: number };
   visits: { needs_cover: number; next_starts_at: string | null };
+  care_reports: { awaiting_review: number };
   timesheets: {
     awaiting_review: number;
     awaiting_approval: number;
@@ -23,8 +24,8 @@ interface Item {
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** Most urgent first: a visit nobody can make, then people waiting for an answer, then pay. */
-function itemsFrom({ visits, leave_requests, timesheets }: Waiting): Item[] {
+/** Most urgent first: a visit nobody can make, then people and reports waiting for an answer, then pay. */
+function itemsFrom({ visits, leave_requests, care_reports, timesheets }: Waiting): Item[] {
   const items: Item[] = [];
   if (visits.needs_cover > 0)
     items.push({
@@ -41,6 +42,15 @@ function itemsFrom({ visits, leave_requests, timesheets }: Waiting): Item[] {
         leave_requests.pending,
         'leave request is waiting for a decision',
         'leave requests are waiting for a decision',
+      ),
+    });
+  if (care_reports.awaiting_review > 0)
+    items.push({
+      to: '/care-reports?status=submitted',
+      label: count(
+        care_reports.awaiting_review,
+        'care report is waiting for review',
+        'care reports are waiting for review',
       ),
     });
   for (const week of timesheets.weeks) {
@@ -87,7 +97,7 @@ export function NeedsAttention() {
     body =
       items.length === 0 ? (
         <p className="text-sm text-ink-muted">
-          No visits need cover, and no leave requests or timesheets are waiting.
+          No visits need cover, and no leave requests, care reports or timesheets are waiting.
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-line rounded-surface border border-line bg-surface">

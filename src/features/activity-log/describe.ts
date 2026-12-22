@@ -58,6 +58,13 @@ export function entryDetail(entry: ActivityEntry): string | null {
         ? null
         : `Taken off ${count === 1 ? '1 caregiver' : `${count} caregivers`}`;
     }
+    case 'care_report.saved':
+    case 'care_report.submitted':
+    case 'care_report.approved':
+    case 'care_report.returned': {
+      const version = id(meta?.version);
+      return version ? `Version ${version}` : null;
+    }
     case 'leave.recorded': {
       const start = text(meta?.starts_on);
       const end = text(meta?.ends_on);
@@ -83,6 +90,7 @@ const PAGES: Record<string, (id: number) => string> = {
   patient: (id) => `/patients/${id}`,
   caregiver: (id) => `/caregivers/${id}`,
   service_area: (id) => `/zones/${id}`,
+  care_report: (id) => `/care-reports/${id}`,
 };
 
 export function recordRef(type: string, recordId: number): RecordRef {

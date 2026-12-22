@@ -24,12 +24,13 @@ beforeEach(() => {
 });
 
 describe('needs your attention', () => {
-  it('lists cover, leave, then each week of timesheets, linking to where the work is done', async () => {
+  it('lists cover, leave, care reports, then each week of timesheets, linking to where the work is done', async () => {
     server.use(
       http.get(apiUrl('/admin/needs-attention'), () =>
         ok({
           leave_requests: { pending: 1 },
           visits: { needs_cover: 3, next_starts_at: '2026-12-18T08:30:00Z' },
+          care_reports: { awaiting_review: 2 },
           timesheets: {
             awaiting_review: 4,
             awaiting_approval: 1,
@@ -44,6 +45,7 @@ describe('needs your attention', () => {
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['3 visits need cover', '/schedule?view=needs-cover'],
       ['1 leave request is waiting for a decision', '/leave?status=pending'],
+      ['2 care reports are waiting for review', '/care-reports?status=submitted'],
       ['Timesheets for 7 – 13 Dec 2026', '/timesheets?week=2026-12-07'],
     ]);
     expect(within(section).getByText('4 to review, 1 to approve')).toBeInTheDocument();
