@@ -17,8 +17,14 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement> {
 export function Table({ caption, showCaption = false, className, children, ...props }: TableProps) {
   return (
     // A wide table scrolls sideways; keyboard users must be able to focus it to scroll (WCAG 2.1.1).
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable scroll region
-    <div role="region" aria-label={caption} tabIndex={0} className="w-full overflow-x-auto">
+    // `relative` keeps hidden text (sr-only) inside the scroll area instead of widening the page.
+    <div
+      role="region"
+      aria-label={caption}
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a focusable scroll region
+      tabIndex={0}
+      className="relative w-full overflow-x-auto"
+    >
       <table className={cn('w-full border-collapse text-left text-sm', className)} {...props}>
         <caption className={cn('text-left', showCaption ? 'pb-2 font-semibold' : 'sr-only')}>
           {caption}
